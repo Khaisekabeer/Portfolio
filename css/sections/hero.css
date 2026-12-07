@@ -1,0 +1,127 @@
+/* ═══ Hero ═══════════════════════════════════════════════════════
+   Two-column fluid grid on desktop/laptop so the hero fills the
+   viewport cleanly edge-to-edge: bold intro on the left, my photo
+   standing in a glass frame on the right (css/components/portrait.css).
+   Stacks smoothly on tablets and phones with zero overflow.
+   ═══════════════════════════════════════════════════════════════ */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-block: clamp(6rem, 11vh, 8.5rem) clamp(3rem, 7vh, 5rem);
+  overflow: clip;
+}
+
+.hero > .container {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.92fr);
+  align-items: center;
+  gap: clamp(2rem, 4.5vw, 5rem);
+}
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+}
+
+.hero__eyebrow {
+  margin-bottom: clamp(0.75rem, 1.5vh, 1.1rem);
+  font-size: clamp(0.9rem, 1.05vw, 1.05rem);
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.hero__name {
+  margin-bottom: clamp(1.15rem, 2.4vh, 1.85rem);
+  font-size: clamp(3.4rem, 10.5vw, 8.75rem);
+  font-weight: 700;
+  line-height: 0.93;
+  letter-spacing: -0.055em;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--text) 35%, var(--text-2));
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero__description {
+  max-width: 58ch;
+  margin-bottom: clamp(1.75rem, 3.5vh, 2.75rem);
+  font-size: clamp(1.02rem, 1.45vw, 1.32rem);
+  line-height: 1.62;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ── The photo (css/components/portrait.css, js/portrait.js) ─── */
+
+.hero__portrait {
+  justify-self: end;
+  width: min(100%, 500px);
+}
+
+/* ── Ultrawide monitors ──────────────────────────────────────── */
+@media (min-width: 1600px) {
+  .hero__portrait { width: min(100%, 560px); }
+}
+
+/* ── Compact laptops (1024–1279px) ───────────────────────────── */
+@media (max-width: 1279px) and (min-width: 961px) {
+  .hero > .container {
+    grid-template-columns: minmax(0, 1.18fr) minmax(260px, 0.85fr);
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+  }
+  .hero__name { font-size: clamp(3.6rem, 8.8vw, 6.75rem); }
+}
+
+/* ── Short-height laptops (e.g. 1366×768, 1280×720) ─────────── */
+@media (max-height: 760px) and (min-width: 961px) {
+  .hero { padding-block: 5.5rem 2.75rem; }
+  .hero__name { font-size: clamp(3.5rem, 8.4vw, 6.5rem); margin-bottom: 1.1rem; }
+  .hero__description { margin-bottom: 1.65rem; }
+  .hero__portrait { width: min(100%, 420px); }
+}
+
+/* ── Tablet portrait (≤ 960px) ───────────────────────────────── */
+@media (max-width: 960px) {
+  .hero {
+    min-height: auto;
+    padding-block: clamp(6.5rem, 13vh, 8rem) clamp(3.5rem, 8vh, 5rem);
+  }
+
+  .hero > .container {
+    grid-template-columns: 1fr;
+    gap: clamp(2.25rem, 5vh, 3.25rem);
+  }
+
+  .hero__content { max-width: 680px; }
+
+  .hero__portrait {
+    justify-self: center;
+    width: min(100%, 440px);
+  }
+}
+
+/* ── Mobile (≤ 599px) ────────────────────────────────────────── */
+@media (max-width: 599px) {
+  .hero { padding-block: 5.85rem 3rem; }
+  .hero__name { font-size: clamp(3rem, 15.5vw, 4.75rem); }
+  .hero__cta .btn { flex: 1 1 10rem; }
+  .hero__portrait { width: min(100%, 360px); }
+}
+
+/* ── Compact phones (≤ 420px) ────────────────────────────────── */
+@media (max-width: 420px) {
+  .hero__cta { flex-direction: column; }
+  .hero__cta .btn { width: 100%; flex: none; }
+}

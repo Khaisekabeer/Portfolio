@@ -1,0 +1,28 @@
+/* ═══ Typing headings ════════════════════════════════════════════
+   js/type.js splits each .section__title into letters and types
+   them in when the heading scrolls into view; the sage-green full
+   stop lands last with a small pop. All motion is in js/type.js
+   (Web Animations API, one shared clock); this file only sets up
+   the pieces.
+
+   No JavaScript → none of these classes exist → a normal heading.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Words never break inside; lines wrap at the spaces between them. */
+.type__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* inline-block so each letter can move (transforms skip plain inline). */
+.type__char { display: inline-block; }
+
+/* The full stop: the keyboard's sage green, the one coloured mark in each heading. */
+.type__char--dot { color: var(--sage); }
+
+/* Waiting to be typed: letters hold their space, so nothing reflows. */
+.type--pending .type__char { opacity: 0; }
+
+/* The screen-reader copy of the heading. Not selectable, so copying
+   the visible heading doesn't paste the text twice. */
+.type__sr { user-select: none; }

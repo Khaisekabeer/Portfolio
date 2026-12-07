@@ -1,0 +1,85 @@
+/* ═══ Layout ═════════════════════════════════════════════════════
+   Full, balanced fluid containers, section rhythm, and shared
+   headings tuned from 360px phones up to ultrawide monitors.
+
+   Breakpoint ladder shared across stylesheets:
+     ≥ 1600px   wide desktop / ultrawide
+     1280–1599  standard laptop (1366 / 1440 / 1536)
+     960–1279   compact laptop / tablet landscape
+     600–959    tablet portrait
+     ≤ 599px    phone
+     ≤ 420px    compact phone (360–414px)
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --gutter: clamp(1.1rem, 3.6vw, 3.25rem);
+  --container-max: 1360px;
+  --container-narrow-max: 1100px;
+}
+
+.container {
+  width: min(100% - var(--gutter) * 2, var(--container-max));
+  margin-inline: auto;
+}
+
+.container--narrow {
+  width: min(100% - var(--gutter) * 2, var(--container-narrow-max));
+}
+
+.section {
+  padding-block: clamp(3.75rem, 8.5vw, 6.5rem);
+}
+
+.section__head {
+  max-width: 880px;
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+}
+
+.section__label {
+  margin-bottom: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.section__title {
+  font-size: clamp(2.15rem, 5.2vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+
+.section__subtitle {
+  max-width: 68ch;
+  margin-top: 1rem;
+  font-size: clamp(0.98rem, 1.35vw, 1.15rem);
+  line-height: 1.62;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --container-max: 1480px;
+    --container-narrow-max: 1200px;
+  }
+
+  .section__head { max-width: 980px; }
+}
+
+@media (max-width: 1024px) {
+  :root { --gutter: clamp(1rem, 3.2vw, 2rem); }
+}
+
+@media (max-width: 760px) {
+  html { scroll-padding-top: 1.25rem; }   /* breathing room under the floating nav */
+  .section { padding-block: clamp(3.25rem, 9vw, 4.75rem); }
+}
+
+@media (max-width: 420px) {
+  :root { --gutter: 0.9rem; }
+  .section__title { font-size: clamp(1.85rem, 8.6vw, 2.3rem); }
+}

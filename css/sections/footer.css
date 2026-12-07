@@ -1,0 +1,24 @@
+/* ═══ Footer ═════════════════════════════════════════════════════ */
+
+.footer { padding: 0 0 calc(2rem + env(safe-area-inset-bottom)); }
+
+.footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  font-size: 0.82rem;
+  color: var(--text-3);
+  border-top: 1px solid var(--hairline);
+}
+
+.footer__back { transition: color 0.3s var(--ease-out); }
+.footer__back:hover { color: var(--text); }
+
+@media (max-width: 560px) {
+  .footer__inner {
+    flex-direction: column;
+    text-align: center;
+  }
+}

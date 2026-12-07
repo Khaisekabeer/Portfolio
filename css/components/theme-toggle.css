@@ -1,0 +1,40 @@
+/* ═══ Theme toggle ═══════════════════════════════════════════════
+   Moon in light mode (tap → dark), sun in dark mode (tap → light).
+   Both icons are stacked; CSS swaps them with a spin + fade.
+   ═══════════════════════════════════════════════════════════════ */
+
+.theme-toggle {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text);
+  border-radius: 50%;
+  transition: background-color 0.3s var(--ease-out), transform 0.4s var(--ease-spring);
+}
+
+.theme-toggle:hover  { background: var(--chip-fill-hover); }
+.theme-toggle:active { transform: scale(0.9); }
+
+/* No JavaScript → no data-theme → the button couldn't work, so hide it. */
+:root:not([data-theme]) .theme-toggle { display: none; }
+
+.theme-toggle__icon {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.3s var(--ease-out), transform 0.5s var(--ease-spring);
+}
+
+/* data-mode is set by js/theme.js the instant you click, so the icon
+   spins while the liquid is still pouring. */
+.theme-toggle__icon--sun                              { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+.theme-toggle[data-mode="dark"] .theme-toggle__icon--sun  { opacity: 1; transform: none; }
+.theme-toggle[data-mode="dark"] .theme-toggle__icon--moon { opacity: 0; transform: rotate(90deg) scale(0.6); }

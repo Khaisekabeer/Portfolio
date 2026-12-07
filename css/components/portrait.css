@@ -1,0 +1,90 @@
+/* ═══ Portrait ════════════════════════════════════════════════════
+   My cut-out photo standing in a Liquid Glass frame (the hero).
+   The frame fills the lower two thirds; the photo stands in front
+   of it, so my head rises above the frame's top edge. The window
+   clips the photo at the frame's sides and rounded base, so the photo can
+   rise up out of the frame when it first appears (js/portrait.js).
+
+   The pointer tilts frame and photo a few degrees, the photo a
+   little further: depth without 3D layers, which would flatten the
+   frame's blur. A soft sage light (the keyboard's green, same as the
+   headings' full stops) glows behind my head.
+   ═══════════════════════════════════════════════════════════════ */
+
+.portrait {
+  --rx: 0deg;
+  --ry: 0deg;
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1 / 0.92;
+}
+
+.portrait__frame {
+  --glass-radius: var(--r-lg);
+  position: absolute;
+  inset: 36% 0 0;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+}
+
+.portrait__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(60% 85% at 50% 0%, color-mix(in oklab, var(--sage) 34%, transparent), transparent 72%),
+    radial-gradient(90% 55% at 50% 115%, light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05)), transparent 70%);
+}
+
+/* A larger, softer halo behind the head, outside the frame. */
+.portrait::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 2%;
+  height: 62%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--sage) 26%, transparent), transparent);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.portrait__window {
+  position: absolute;
+  inset: 0;
+  /* Clipped at the frame's sides and base; only the head rises out of the top. */
+  clip-path: inset(-40% 0 0 0 round 0 0 var(--r-lg) var(--r-lg));
+  transform:
+    perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry))
+    translate(calc(var(--ry) / 1deg * 0.9px), calc(var(--rx) / 1deg * -0.9px));
+  pointer-events: none;
+}
+
+.portrait__img {
+  position: absolute;
+  bottom: -8%;                 /* the shirt runs on below the frame */
+  left: -10%;
+  width: 120%;                 /* the shoulders run past the frame's sides */
+  max-width: none;
+  height: auto;
+  filter: drop-shadow(0 16px 26px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.45)));
+  transition: translate 1.25s var(--ease-spring), opacity 0.6s var(--ease-out);
+}
+
+.portrait.is-waiting .portrait__img {
+  translate: 0 48%;
+  opacity: 0;
+}
+
+/* The frame itself fades and rises in first. */
+@keyframes portrait-frame-in {
+  from { opacity: 0; translate: 0 28px; scale: 0.96; }
+}
+
+.portrait__frame { animation: portrait-frame-in 0.9s var(--ease-out) 0.25s backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait__frame { animation: none; }
+  .portrait__img { transition: none; }
+}

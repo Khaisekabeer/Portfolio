@@ -1,0 +1,34 @@
+/* ═══ Background ═════════════════════════════════════════════════
+   Glass is only visible when there's something behind it to bend.
+   Soft grey orbs (shadows and highlights), pinned to the viewport,
+   so cards slide over light and dark areas as you scroll. That
+   movement is what makes it read as glass, not a white box.
+   ═══════════════════════════════════════════════════════════════ */
+
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;            /* no gap when mobile toolbars collapse */
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 38vmax at 6% 4%,   var(--orb-1), transparent 70%),
+    radial-gradient(34vmax 34vmax at 92% 12%, var(--orb-2), transparent 70%),
+    radial-gradient(42vmax 42vmax at 82% 96%, var(--orb-3), transparent 70%),
+    radial-gradient(36vmax 36vmax at 4% 90%,  var(--orb-4), transparent 70%),
+    var(--bg);
+}
+
+/* A faint dot grid. Behind glass it blurs away, which proves the blur is real. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--dots) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%);
+          mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%);
+}

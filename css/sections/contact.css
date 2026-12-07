@@ -1,0 +1,40 @@
+/* ═══ Contact ════════════════════════════════════════════════════ */
+
+.contact {
+  --glass-radius: clamp(24px, 3vw, 38px);
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 5vw, 3.5rem);
+  text-align: center;
+}
+
+.contact .section__subtitle {
+  max-width: 56ch;
+  margin-inline: auto;
+}
+
+.contact__email {
+  display: inline-block;
+  max-width: 100%;
+  margin: clamp(1.5rem, 3.2vw, 2.25rem) 0 clamp(1.75rem, 3.5vw, 2.5rem);
+  padding-bottom: 3px;
+  font-size: clamp(1.02rem, 3.2vw, 2.7rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  border-radius: var(--r-sm);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.5s var(--ease-out);
+}
+
+.contact__email:hover { background-size: 100% 2px; }
+
+.contact__socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+@media (max-width: 420px) {
+  .contact { padding: 2rem 1rem; }
+  .contact__email { font-size: clamp(0.95rem, 4.7vw, 1.18rem); letter-spacing: -0.02em; }
+}

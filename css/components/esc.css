@@ -1,0 +1,24 @@
+/* ═══ Close / Back button ════════════════════════════════════════
+   Pinned to the top left of the open projects folder. It steps
+   back one level: project → folder → page, and reads "Back" or
+   "Close" to match (js/vault.js). Escape does the same and
+   visibly presses it.
+   ═══════════════════════════════════════════════════════════════ */
+
+.esc {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 5;
+  min-height: 44px;
+  padding: 0 1.1rem 0 0.95rem;
+  font-size: 0.9rem;
+}
+
+.esc__arrow { transition: transform 0.4s var(--ease-spring); }
+
+@media (hover: hover) {
+  .esc:hover .esc__arrow { transform: translateX(-3px); }
+}
+
+.esc.is-pressed { transform: scale(0.96); transition-duration: 0.12s; }

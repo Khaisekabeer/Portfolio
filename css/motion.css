@@ -1,0 +1,121 @@
+/* ═══ Motion ═════════════════════════════════════════════════════
+   Animations fade the glass element ITSELF, never a wrapper around
+   it. A parent with opacity < 1 cuts glass off from the page behind
+   it, and the blur would "pop" in at the end of the fade.
+
+   `backwards` fill = hold the start frame during the delay, then hand
+   control back to normal CSS, so hover transforms still work after.
+   ═══════════════════════════════════════════════════════════════ */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Hero entrance (pure CSS, runs on load) */
+.hero__eyebrow,
+.hero__name,
+.hero__description,
+.hero__cta > * {
+  animation: rise 0.9s var(--ease-out) backwards;
+}
+
+.hero__eyebrow            { animation-delay: 0.1s; }
+.hero__name               { animation-delay: 0.18s; }
+.hero__description        { animation-delay: 0.3s; }
+.hero__cta > :first-child { animation-delay: 0.42s; }
+.hero__cta > :last-child  { animation-delay: 0.5s; }
+
+/* Scroll reveal: only active once js/reveal.js adds .js-reveal,
+   so with no JavaScript everything is simply visible. */
+.js-reveal [data-reveal]:not(.is-visible) { opacity: 0; }
+
+.js-reveal [data-reveal].is-visible {
+  animation: rise 0.8s var(--ease-out) var(--reveal-delay, 0ms) backwards;
+}
+
+/* ── Scroll depth (3D) ─────────────────────────────────────────
+   Driven by the scroll position itself, not by time:
+   `animation-timeline: view()` maps an element's trip into the
+   viewport onto 0 → 100% of the animation. Scroll slowly and it
+   moves slowly; scroll back and it plays in reverse. It runs on
+   the compositor, no JavaScript per frame.
+
+   Uses the separate `translate` / `scale` / `rotate` properties,
+   so it stacks with the hover lift (which uses `transform`).
+   Browsers without scroll timelines keep the time-based reveal. */
+
+@keyframes depth-in {
+  from {
+    opacity: 0;
+    translate: 0 64px;
+    scale: 0.94;
+    rotate: x var(--depth-tilt, 0deg);
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    rotate: none;
+  }
+}
+
+/* The hero sinks back as you scroll away: moves slower than the page
+   (parallax) and shrinks a touch. No opacity here: fading a wrapper
+   would cut the glass buttons inside off from the page behind them. */
+@keyframes hero-recede {
+  to { translate: 0 18vh; scale: 0.94; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Each grid is the 3D "stage": cards tilt back away from the viewer
+       as they rise in, then stand flat once they are fully in view. */
+    .cards,
+    .projects { perspective: 1400px; }
+
+    .cards > .card,
+    .projects > .project { --depth-tilt: 16deg; }
+
+    /* Higher specificity than the time-based reveal, which it replaces. */
+    main .glass[data-reveal],
+    .js-reveal main .glass[data-reveal] {
+      transform-origin: 50% 100%;
+      animation: depth-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 320px;
+    }
+
+    .hero > .container {
+      transform-origin: 50% 0;
+      animation: hero-recede linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+/* Theme switch: "liquid pour" (js/liquid.js).
+   The liquid layers sit with the backdrop, under all content. */
+.backdrop--liquid { will-change: clip-path; }
+
+.liquid-smoke {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* While pouring, each block eases into its new colours as the liquid
+   reaches it, instead of snapping. */
+.is-pouring [data-scheme],
+.is-pouring [data-scheme] * {
+  transition:
+    color 0.5s var(--ease-out),
+    background-color 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out);
+}

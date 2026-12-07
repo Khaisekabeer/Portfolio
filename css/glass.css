@@ -1,0 +1,173 @@
+                 /* ═══ Liquid Glass ═══════════════════════════════════════════════
+   One class, five layers. Add `.glass` to any element.
+
+     ① frost     backdrop-filter: blur + saturate
+     ② body      translucent fill
+     ③ depth     inset shadows: light pools at the top, thickness at the bottom
+     ④ rim       ::before, a gradient border that catches light on two corners,
+                 over a faint thin-film rainbow (shared with the projects folder)
+     ⑤ sheen     ::after, a soft reflection on the upper surface
+
+   Tune per element with:  --glass-radius   --glass-bg   --glass-lift
+   Colours come from tokens.css, so this file never changes for dark mode.
+   ═══════════════════════════════════════════════════════════════ */
+
+.glass {
+  --glass-radius: var(--r-lg);
+  --glass-bg: var(--glass-fill);
+  --glass-lift: 0 20px 44px -22px var(--shadow-far);
+  --glass-prism: var(--prism-soft);         /* faint thin-film colour in the rim */
+
+  position: relative;
+  isolation: isolate;                       /* keeps ::after's z-index:-1 inside */
+  border-radius: var(--glass-radius);
+
+  /* ② body */
+  background: var(--glass-bg);
+
+  /* ① frost. saturate() makes what's behind richer instead of greyer.
+        Literal values (no var) because Safari ignores custom
+        properties inside -webkit-backdrop-filter. */
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+          backdrop-filter: blur(20px) saturate(180%);
+
+  /* ③ depth, read top to bottom:
+        top edge highlight · bottom edge highlight ·
+        bright band inside every edge (light bent by the curved rim) ·
+        light pooling inside top · shade inside bottom ·
+        hairline outline · contact shadow · ambient lift shadow    */
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    inset 0 -1px 0 var(--glass-specular-low),
+    inset 0 0 6px 1px var(--glass-edge-light),
+    inset 0 12px 24px -16px var(--glass-inner-light),
+    inset 0 -12px 24px -16px var(--glass-inner-dark),
+    0 0 0 1px var(--glass-outline),
+    0 1px 2px var(--shadow-near),
+    var(--glass-lift);
+}
+
+/* ④ rim: a 1px gradient "border". The mask punches out everything
+      except the padding ring, so only the edge shows. Bright at the
+      top-left and bottom-right, fading on the sides, like light
+      travelling around a curved edge. */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      135deg,
+      var(--glass-rim-strong) 0%,
+      var(--glass-rim-soft) 28%,
+      transparent 50%,
+      var(--glass-rim-soft) 72%,
+      var(--glass-rim-end) 100%
+    ),
+    var(--glass-prism);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+/* ⑤ sheen: behind the content (z-index -1) but above the fill. */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(120% 80% at 30% -20%, var(--glass-sheen), transparent 60%);
+  pointer-events: none;
+}
+
+
+/* ── Variant: accent glass (the one main action) ────────────────
+   Orange glass: same five layers, only the tint changes.
+   The rim and highlights stay white (light on glass is white
+   whatever the glass colour); the lift shadow turns warm, as if
+   the orange light passing through the glass lands on the page. */
+.glass--accent {
+  --glass-bg: var(--accent-glass);
+  --glass-specular:     rgba(255, 255, 255, 0.55);
+  --glass-specular-low: rgba(255, 255, 255, 0.12);
+  --glass-inner-light:  rgba(255, 255, 255, 0.3);
+  --glass-inner-dark:   rgba(110, 25, 0, 0.28);
+  --glass-rim-strong:   rgba(255, 255, 255, 0.8);
+  --glass-rim-soft:     rgba(255, 255, 255, 0.15);
+  --glass-rim-end:      rgba(255, 255, 255, 0.45);
+  --glass-edge-light:   rgba(255, 255, 255, 0.18);
+  --glass-outline:      transparent;
+  --glass-sheen:        rgba(255, 255, 255, 0.3);
+  --glass-lift: 0 14px 30px -12px var(--accent-glow);
+  --glass-prism: linear-gradient(transparent, transparent);   /* orange glass: white rim only */
+  color: var(--accent-text);
+}
+
+
+/* ── Variant: interactive. Lifts on hover, squishes on press. ── */
+.glass--interactive {
+  transition:
+    transform 0.5s var(--ease-spring),
+    box-shadow 0.5s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .glass--interactive:hover {
+    --glass-lift: 0 30px 60px -26px var(--shadow-far);
+    transform: translateY(-3px);
+  }
+  .glass--interactive:hover::before { opacity: 1; }
+  .glass--accent.glass--interactive:hover {
+    --glass-lift: 0 22px 44px -14px var(--accent-glow);
+  }
+}
+
+.glass--interactive:active {
+  transform: scale(0.97);
+  transition-duration: 0.15s;
+}
+
+
+/* ── Flat glass: for use INSIDE a .glass element ────────────────
+   A backdrop-filter nested in another can only see its parent,
+   not the page, so inner pieces use a translucent fill and a
+   highlight instead of a second blur. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-2);
+  white-space: nowrap;
+  background: var(--chip-fill);
+  border-radius: var(--r-pill);
+  box-shadow:
+    inset 0 0 0 1px var(--chip-edge),
+    inset 0 1px 0 var(--glass-specular-low);
+}
+
+.chip--link {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  color: var(--text);
+  transition: background-color 0.3s var(--ease-out), transform 0.4s var(--ease-spring);
+}
+
+.chip--link:hover  { background: var(--chip-fill-hover); }
+.chip--link:active { transform: scale(0.96); }
+
+.chip__arrow {
+  display: inline-block;
+  transition: transform 0.4s var(--ease-spring);
+}
+
+.chip--link:hover .chip__arrow { transform: translate(2px, -2px); }

@@ -1,0 +1,105 @@
+/* ═══ Writing (iOS-style grouped list) ═══════════════════════════
+   Concentric corners: inner radius = outer radius − padding
+   (28 − 8 = 20), so the hover highlight nests perfectly.
+   ═══════════════════════════════════════════════════════════════ */
+
+.writing { padding: 0.5rem; }
+
+.writing li { position: relative; }
+
+.writing li + li::before {               /* inset separators */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  right: 1.25rem;
+  height: 1px;
+  background: var(--hairline);
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.writing li:hover::before,
+.writing li:hover + li::before { opacity: 0; }   /* hide lines around the hovered row */
+
+.writing__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.9rem, 2vw, 2rem);
+  padding: clamp(0.95rem, 1.6vw, 1.25rem) clamp(1rem, 2vw, 1.6rem);
+  border-radius: calc(var(--r-lg) - 0.5rem);
+  transition: background-color 0.3s var(--ease-out);
+}
+
+.writing__item:hover { background: var(--chip-fill-hover); }
+
+.writing__title {
+  font-size: clamp(0.96rem, 1.1vw, 1.06rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+
+.writing__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.writing__arrow {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.3s var(--ease-out), transform 0.4s var(--ease-spring);
+}
+
+.writing__item:hover .writing__arrow,
+.writing__item:focus-visible .writing__arrow {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .writing__item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .writing__arrow { display: none; }
+}
+
+
+/* ── Research & recognition: the same grouped list, in three groups ── */
+
+.recog__head {
+  margin: 2.25rem 0 0.75rem 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.recog__head:first-of-type { margin-top: 0; }
+
+.writing__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.writing__sub {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+/* Rows without a link: no hover highlight. */
+.writing__item--static:hover { background: none; }
+.writing li:has(.writing__item--static):hover::before,
+.writing li:has(.writing__item--static):hover + li::before { opacity: 1; }

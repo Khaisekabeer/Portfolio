@@ -1,0 +1,60 @@
+/* ═══ Focus areas (cards grid) ═══════════════════════════════════ */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.85rem, 1.4vw, 1.3rem);
+}
+
+.card {
+  --glass-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.35rem, 2.2vw, 2.15rem);
+}
+
+.card__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 1.25rem;
+  color: var(--text);
+  background: var(--chip-fill);
+  border-radius: var(--r-sm);
+  box-shadow:
+    inset 0 0 0 1px var(--chip-edge),
+    inset 0 1px 0 var(--glass-specular-low);
+}
+
+.card__icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card h3 {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.02rem, 1.2vw, 1.14rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.card p {
+  font-size: clamp(0.9rem, 1vw, 0.97rem);
+  line-height: 1.62;
+  color: var(--text-2);
+}
+
+@media (max-width: 1024px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 599px) {
+  .cards { grid-template-columns: 1fr; }
+  .card  { padding: 1.35rem; }
+}

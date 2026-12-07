@@ -1,0 +1,751 @@
+/* ═══ Projects ═══════════════════════════════════════════════════
+   Two parts:
+
+     .deck         the major projects as a stack of compact cards: each
+                   sticks under the nav and the next one slides over it.
+                   Sticky positioning does the stacking (works with no
+                   JavaScript); js/deck.js adds the depth: a covered card
+                   leans back, shrinks and dims, an arriving card lands
+                   flat from a slight tilt.
+
+     .vault-entry  the glass folder that holds all the projects.
+                   Opening it is js/vault.js; the open folder's own
+                   styles are in components/vault.css.
+   ═══════════════════════════════════════════════════════════════ */
+
+
+/* ── The stack ───────────────────────────────────────────────
+   Compact cards: a media frame (the project's picture or video;
+   until one is added, its headline number) and the essentials.
+   The full story lives in the project's sheet ("Open file"). */
+
+.deck {
+  display: grid;
+  gap: clamp(1.1rem, 3.6vh, 2.2rem);   /* tighter beat between stacked cards */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck__item {
+  position: sticky;
+  top: calc(84px + var(--i) * 14px);   /* js/deck.js measures the nav and sets this exactly */
+  perspective: 1800px;
+}
+
+.deck__card {
+  --dim: 0;
+  --arrive: 1;
+  --mx: 50%;
+  --my: 50%;
+  --glass-radius: var(--r-lg);
+  /* Neutral glass, like every other card: a shade of the page colour
+     (deeper cards sink back) over the frosted fill. Colour comes only
+     from each project's own artwork, blurred behind it (.deck__bg). */
+  --glass-bg:
+    linear-gradient(color-mix(in srgb, var(--bg) calc(var(--dim) * 70%), transparent) 0 0),
+    var(--deck-fill);
+
+  display: grid;
+  grid-template-columns: minmax(0, 4.35fr) minmax(0, 6.65fr);
+  align-items: center;
+  gap: clamp(1.1rem, 2.4vw, 2.25rem);
+  padding: clamp(0.75rem, 1.3vw, 1.05rem);
+  overflow: hidden;
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+
+/* Soft atmospheric echo of each project's artwork bleeding across the back
+   of the glass card behind the text — stays subtle for crisp readability. */
+.deck__bg {
+  --bg-o: 0.13;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  border-radius: inherit;
+  opacity: calc(var(--bg-o) * (1 - var(--dim) * 0.65));
+  filter: blur(26px) saturate(1.28) brightness(1.16);
+  transform: scale(1.18);
+  -webkit-mask-image: linear-gradient(100deg, transparent 30%, rgba(0, 0, 0, 0.42) 64%, rgba(0, 0, 0, 0.92) 100%);
+          mask-image: linear-gradient(100deg, transparent 30%, rgba(0, 0, 0, 0.42) 64%, rgba(0, 0, 0, 0.92) 100%);
+  pointer-events: none;
+  user-select: none;
+  transition:
+    transform 0.85s var(--ease-out),
+    opacity 0.5s var(--ease-out),
+    filter 0.5s var(--ease-out);
+}
+
+:root[data-theme="dark"] .deck__card:not([data-scheme="light"]) .deck__bg,
+.deck__card[data-scheme="dark"] .deck__bg {
+  --bg-o: 0.34;
+  filter: blur(26px) saturate(1.18) brightness(0.95);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .deck__card:not([data-scheme="light"]) .deck__bg {
+    --bg-o: 0.34;
+    filter: blur(26px) saturate(1.18) brightness(0.95);
+  }
+}
+
+@media (hover: hover) {
+  .deck__card:hover .deck__bg { transform: scale(1.24); }
+}
+
+/* Light-themed UI screenshots: keep bright pages gentle behind card text */
+.deck__bg--shot {
+  --bg-o: 0.16;
+  object-position: left center;
+  filter: blur(26px) saturate(1.08);
+}
+
+:root[data-theme="dark"] .deck__card:not([data-scheme="light"]) .deck__bg--shot,
+.deck__card[data-scheme="dark"] .deck__bg--shot {
+  --bg-o: 0.13;
+  filter: blur(26px) brightness(0.62) saturate(1.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .deck__card:not([data-scheme="light"]) .deck__bg--shot {
+    --bg-o: 0.13;
+    filter: blur(26px) brightness(0.62) saturate(1.12);
+  }
+}
+
+/* Light that follows the pointer across the glass. */
+.deck__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx) var(--my), var(--glass-sheen), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .deck__card:hover .deck__sheen { opacity: 1; }
+}
+
+.deck__media,
+.deck__main { opacity: calc(1 - var(--dim) * 0.55); }
+
+/* The media frame: picture, video, or the headline number. */
+.deck__media {
+  aspect-ratio: 16 / 9.4;
+  max-height: 300px;                   /* fills its column at full container width */
+}
+
+.doc__media {
+  aspect-ratio: 16 / 10;
+}
+
+/* Full uncropped UI aspect inside expanded project sheets for real screenshots */
+.doc__media--shot {
+  aspect-ratio: auto;
+}
+
+.doc__media--shot > img {
+  height: auto;
+  object-fit: contain;
+}
+
+.deck__media,
+.doc__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--r-lg) - 0.6rem);
+  background: var(--chip-fill);
+  box-shadow: inset 0 0 0 1px var(--chip-edge), inset 0 1px 0 var(--glass-specular-low);
+}
+
+.deck__media > img,
+.deck__media > video,
+.doc__media > img,
+.doc__media > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Parallax: the picture settles a beat after its card (js/deck.js sets --arrive). */
+.deck__media > img,
+.deck__media > video {
+  scale: 1.06;
+  translate: 0 calc((1 - var(--arrive)) * 22px);
+  transition: scale 0.75s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .deck__card:hover .deck__media > img,
+  .deck__card:hover .deck__media > video {
+    scale: 1.1;
+  }
+}
+
+/* Artwork frame with overlaid headline stat pinned to the dark lower-left corner. */
+.deck__media--photo {
+  background: #141519;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 10px 26px -16px rgba(0, 0, 0, 0.45);
+}
+
+.deck__media--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(92% 76% at 0% 100%, rgba(10, 11, 15, 0.82) 0%, rgba(10, 11, 15, 0.34) 52%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 28%, rgba(10, 11, 15, 0.45) 100%);
+  pointer-events: none;
+}
+
+.deck__media--photo .hero-stat {
+  position: absolute;
+  right: clamp(1rem, 2.2vw, 1.5rem);
+  bottom: clamp(1rem, 2.2vw, 1.5rem);
+  left: clamp(1rem, 2.2vw, 1.5rem);
+  z-index: 2;
+  color: #FAFAFA;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+.deck__media--photo .hero-stat__value {
+  font-size: clamp(1.75rem, 3.1vw, 2.65rem);
+}
+
+.deck__media--photo .hero-stat__label {
+  color: rgba(242, 242, 247, 0.82);
+}
+
+/* Real light UI screenshots: pin top-left UI in frame + crisp lower scrim for white stat */
+.deck__media--shot {
+  background: #F6F6F7;
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.14)),
+    0 10px 24px -16px rgba(0, 0, 0, 0.35);
+}
+
+.deck__media--shot > img {
+  object-position: left top;
+  scale: 1.02;
+}
+
+@media (hover: hover) {
+  .deck__card:hover .deck__media--shot > img {
+    scale: 1.06;
+  }
+}
+
+.deck__media--shot::after {
+  background:
+    linear-gradient(180deg, transparent 0%, transparent 38%, rgba(12, 13, 18, 0.62) 72%, rgba(12, 13, 18, 0.88) 100%),
+    radial-gradient(85% 65% at 0% 100%, rgba(10, 11, 16, 0.45), transparent 72%);
+}
+
+.deck__media--hero {
+  display: grid;
+  place-items: end start;
+  padding: clamp(1.1rem, 2.4vw, 1.75rem);
+  /* thin-film light pooling in one corner: the same material as the keys */
+  background:
+    radial-gradient(120% 90% at 100% 0%, light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.07)), transparent 55%),
+    var(--chip-fill);
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.hero-stat__value {
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stat__label {
+  max-width: 26ch;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.deck__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-block: 0.4rem;
+  padding-right: clamp(0.25rem, 1.5vw, 1.25rem);
+}
+
+.deck__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.deck__index {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck__index span { color: var(--text-3); }
+
+.deck__title {
+  font-size: clamp(1.45rem, 2.3vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+}
+
+.deck__kicker {
+  margin-top: 0.45rem;
+  font-size: clamp(0.95rem, 1.15vw, 1.08rem);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.deck__desc {
+  max-width: 52ch;
+  margin-top: 0.8rem;
+  font-size: clamp(0.9rem, 1.05vw, 0.99rem);
+  line-height: 1.62;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.deck__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.doc__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.doc__tools li {
+  padding: 0.22rem 0.65rem;
+  font-size: 0.75rem;
+  color: var(--text-2);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+/* "Open file" only works with JavaScript (js/vault.js adds .js-vault). */
+html:not(.js-vault) .chip--open { display: none; }
+
+
+/* Status badge. A live project gets the site's one orange dot, breathing. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  background: var(--chip-fill);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--chip-edge), inset 0 1px 0 var(--glass-specular-low);
+}
+
+.badge__dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: live-pulse 2.4s var(--ease-out) infinite;
+}
+
+@keyframes live-pulse {
+  0%       { box-shadow: 0 0 0 0 var(--accent-glow); }
+  70%, to  { box-shadow: 0 0 0 0.5rem transparent; }
+}
+
+
+/* Numbers row inside a project's sheet. */
+.doc__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: 1.75rem 0 0;
+  padding: 1.25rem 1.4rem;
+  border-radius: var(--r-md);
+  background: var(--chip-fill);
+  box-shadow: inset 0 0 0 1px var(--chip-edge);
+}
+
+.stat {
+  display: flex;
+  flex: 1 1 9rem;
+  flex-direction: column-reverse;      /* number first on screen, label first for screen readers */
+  gap: 0.3rem;
+}
+
+.stat__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15em 0.4em;
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__was,
+.stat__arrow {
+  font-size: 0.45em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+.stat__was { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+.stat__label {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.doc__media { margin-top: 1.5rem; }
+
+@media (max-width: 1180px) and (min-width: 761px) {
+  .deck__card {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6.5fr);
+    gap: clamp(1.1rem, 2.5vw, 2rem);
+  }
+}
+
+@media (max-width: 900px) and (min-width: 761px) {
+  .deck__card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    padding: 0.85rem;
+  }
+  .deck__media--photo .hero-stat__value { font-size: clamp(1.45rem, 2.8vw, 2rem); }
+}
+
+@media (max-width: 760px) {
+  .deck { gap: clamp(1.5rem, 5vh, 2.5rem); }
+  .deck__card { grid-template-columns: 1fr; gap: 1rem; padding: 0.85rem; }
+  .deck__media { aspect-ratio: 16 / 9; }
+  .deck__main { padding: 0 0.35rem 0.45rem; }
+  .hero-stat__value { font-size: 2rem; }
+  .deck__media--photo .hero-stat__value { font-size: clamp(1.55rem, 6.2vw, 2.15rem); }
+  .deck__bg {
+    -webkit-mask-image: linear-gradient(180deg, transparent 32%, rgba(0, 0, 0, 0.55) 75%, rgba(0, 0, 0, 0.9) 100%);
+            mask-image: linear-gradient(180deg, transparent 32%, rgba(0, 0, 0, 0.55) 75%, rgba(0, 0, 0, 0.9) 100%);
+  }
+}
+
+@media (max-width: 420px) {
+  .deck__card { padding: 0.7rem; gap: 0.85rem; }
+  .deck__meta { margin-bottom: 0.65rem; }
+  .deck__actions { margin-top: 1rem; }
+  .deck__media--photo .hero-stat { right: 0.85rem; bottom: 0.8rem; left: 0.85rem; }
+  .deck__media--photo .hero-stat__label { font-size: 0.76rem; }
+  .folder { font-size: 13.5px; }
+}
+
+@media (max-height: 760px) and (min-width: 960px) {
+  .deck { gap: clamp(1.5rem, 6vh, 3rem); }
+  .deck__media { aspect-ratio: 16 / 9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck__bg,
+  .deck__media > img,
+  .deck__media > video {
+    transition: none;
+    transform: none;
+    scale: 1;
+    translate: none;
+  }
+}
+
+
+/* ── The way in: text + the glass folder ─────────────────────── */
+
+.vault-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.75rem, 5vw, 4rem);
+  margin-top: clamp(3rem, 7.5vh, 5rem);
+}
+
+.vault-entry__title {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.vault-entry__desc {
+  max-width: 48ch;
+  margin-top: 1rem;
+  line-height: 1.65;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+kbd {
+  padding: 0.1em 0.45em;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--text);
+  border-radius: 6px;
+  background: var(--chip-fill);
+  box-shadow: inset 0 0 0 1px var(--chip-edge), inset 0 -1.5px 0 var(--chip-edge);
+}
+
+.vault-entry__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-top: 1.75rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--text-2);
+}
+
+.vault-entry__facts strong {
+  display: block;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .vault-entry { grid-template-columns: 1fr; justify-items: center; }
+  .vault-entry__text { justify-self: stretch; }
+}
+
+
+/* ── The glass folder ─────────────────────────────────────────
+   Sized in em: change font-size and the whole folder scales.
+   The 3D look: the folder is a flat plane turned in space
+   (rotateX/Y on .folder__body, plus the pointer tilt js/vault.js
+   writes into --tilt-x / --tilt-y). The front panel hinges open
+   from its bottom edge. Its frost blurs the papers behind it,
+   because nothing between it and them creates a new backdrop
+   (no opacity, filter or mask on any ancestor). */
+
+.folder {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --float: 0px;
+  position: relative;
+  display: block;
+  width: 16em;
+  height: 14em;
+  font-size: clamp(15px, 1.75vw, 21px);
+  color: var(--text);
+  border-radius: 1.2em;
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: 6px;
+}
+
+.folder__stage {
+  position: absolute;
+  inset: 0;
+  perspective: 55em;
+  transition: scale 0.25s var(--ease-out);
+}
+
+.folder:active .folder__stage { scale: 0.97; }
+
+.folder__body {
+  position: absolute;
+  inset: 0.5em 0.5em 2.2em;
+  transform:
+    translateY(var(--float))
+    rotateX(calc(9deg + var(--tilt-x)))
+    rotateY(calc(-16deg + var(--tilt-y)))
+    rotateZ(1.5deg);
+}
+
+.folder__back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0.4em 0.8em rgba(0, 0, 0, 0.22));
+}
+
+.folder__stop--1 { stop-color: var(--folder-back-1); }
+.folder__stop--2 { stop-color: var(--folder-back-2); }
+.folder__back-rim { stroke: var(--folder-rim); stroke-width: 1.4; }
+
+/* Papers: `rotate` is each paper's resting angle; `transform` is hover/open. */
+.folder__paper {
+  position: absolute;
+  top: 27%;
+  left: 13%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42em;
+  width: 70%;
+  height: 66%;
+  padding: 0.85em 0.95em;
+  background: var(--paper);
+  border-radius: 0.5em;
+  box-shadow: 0 0.15em 0.6em rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--paper-edge);
+  transition: transform 0.75s var(--ease-spring);
+}
+
+.folder__paper--1 { rotate: -6deg; left: 8%;  top: 28%; }
+.folder__paper--2 { rotate: 4deg;  left: 20%; top: 24%; }
+.folder__paper--3 { rotate: -1deg; left: 29%; top: 31%; width: 64%; }
+
+.folder__ptitle {
+  margin-bottom: 0.15em;
+  font-size: 0.6em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.folder__paper i {
+  display: block;
+  height: 0.28em;
+  border-radius: 1em;
+  background: var(--paper-line);
+}
+
+.folder__paper i:nth-of-type(1) { width: 92%; }
+.folder__paper i:nth-of-type(2) { width: 78%; }
+.folder__paper i:nth-of-type(3) { width: 86%; }
+.folder__paper i:nth-of-type(4) { width: 60%; }
+.folder__paper i:nth-of-type(5) { width: 72%; }
+
+.folder__front {
+  position: absolute;
+  right: -0.15em;
+  bottom: 0;
+  left: -0.15em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 58%;
+  padding: 0.9em 1.05em;
+  border-radius: 0.85em;
+  background: var(--folder-front);
+  -webkit-backdrop-filter: blur(7px) saturate(160%);
+          backdrop-filter: blur(7px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    inset 0 0 0.8em rgba(255, 255, 255, 0.12),
+    inset 0 -0.6em 1.2em -0.8em var(--glass-inner-dark),
+    0 1.2em 2em -1em rgba(0, 0, 0, 0.32);
+  transform-origin: 50% 100%;
+  transform: perspective(40em) rotateX(-10deg);
+  transition: transform 0.85s var(--ease-spring);
+}
+
+/* The iridescent rim: brightest on the left and right edges, like the
+   thick edge of real glass catching light. */
+.folder__front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px 2.5px;
+  border-radius: inherit;
+  background: var(--prism);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.folder__front::after {                           /* reflection across the face */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.38), transparent 38%);
+  pointer-events: none;
+}
+
+.folder__name {
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.folder__count {
+  font-size: 0.68em;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.folder__floor {
+  position: absolute;
+  right: 12%;
+  bottom: 0.2em;
+  left: 12%;
+  height: 1.6em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--shadow-far), transparent);
+  transition: scale 0.8s var(--ease-spring), opacity 0.8s var(--ease-out);
+}
+
+/* Hover / focus: the front hinges open a little and the papers lift. */
+@media (hover: hover) {
+  .folder:hover .folder__front { transform: perspective(40em) rotateX(-24deg); }
+  .folder:hover .folder__paper--1 { transform: translate(-0.4em, -1.1em) rotate(-3deg); }
+  .folder:hover .folder__paper--2 { transform: translate(0.4em, -1.6em) rotate(3deg); }
+  .folder:hover .folder__paper--3 { transform: translateY(-0.8em); }
+}
+
+.folder:focus-visible .folder__front { transform: perspective(40em) rotateX(-24deg); }
+
+/* Opening (js/vault.js): the front swings down, the papers rise out. */
+.folder.is-open .folder__front {
+  transform: perspective(40em) rotateX(-62deg);
+  transition-duration: 0.6s;
+  transition-timing-function: var(--ease-out);
+}
+
+.folder.is-open .folder__paper--1 { transform: translate(-0.6em, -3em) rotate(-6deg); }
+.folder.is-open .folder__paper--2 { transform: translate(0.6em, -3.6em) rotate(6deg); }
+.folder.is-open .folder__paper--3 { transform: translateY(-3.2em); }
+.folder.is-open .folder__floor { scale: 1.15; opacity: 0.6; }

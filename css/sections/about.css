@@ -1,0 +1,56 @@
+/* ═══ About ══════════════════════════════════════════════════════ */
+
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(300px, 1fr);
+  gap: clamp(2rem, 4.8vw, 4.75rem);
+  align-items: start;
+}
+
+.about__text p {
+  max-width: 64ch;
+  font-size: clamp(1rem, 1.15vw, 1.14rem);
+  line-height: 1.76;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.about__text p + p { margin-top: 1.15rem; }
+
+.about__details {
+  padding: 0.6rem clamp(1.35rem, 2.4vw, 2.15rem);
+}
+
+.detail { padding-block: clamp(1rem, 1.6vw, 1.25rem); }
+.detail + .detail { border-top: 1px solid var(--hairline); }
+
+.detail dt {
+  margin-bottom: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.detail dd {
+  font-size: clamp(0.92rem, 1.05vw, 1rem);
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .about__grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .about__text p { max-width: none; }
+}
+
+@media (max-width: 599px) {
+  .about__details { padding: 0.35rem 1.35rem; }
+}
+
+@media (max-width: 420px) {
+  .about__details { padding: 0.25rem 1.15rem; }
+}

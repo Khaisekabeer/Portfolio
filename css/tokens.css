@@ -1,0 +1,121 @@
+/* ═══ Tokens ═════════════════════════════════════════════════════
+   Every colour on the site is defined here, once.
+
+   light-dark(LIGHT, DARK) picks a value from the element's
+   `color-scheme`. We set that scheme on <html>:
+     • no data-theme  → follows the system (light or dark)
+     • data-theme="light" / "dark" → forced by the toggle
+   So one line per colour covers both modes. No duplicate blocks.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root                     { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+/* Local override for one element, used mid-pour by js/liquid.js:
+   because every colour is light-dark(), flipping this one property
+   re-colours the element and everything inside it. */
+[data-scheme="light"] { color-scheme: light; }
+[data-scheme="dark"]  { color-scheme: dark; }
+[data-scheme]         { color: var(--text); }
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+
+  /* ── Surface & text ─────────────────────────── LIGHT ─────────── DARK ── */
+  --bg:                 light-dark(#EDEDED,                #121214);
+  --text:               light-dark(#0A0A0A,                #F5F5F5);
+  --text-2:             light-dark(#4A4A4A,                #B3B3B3);
+  --text-3:             light-dark(#696969,                #8C8C8C);
+  --hairline:           light-dark(rgba(0, 0, 0, 0.08),    rgba(255, 255, 255, 0.09));
+
+  /* ── Inverted: text selection ────────────────────────────────────────── */
+  --invert:             light-dark(#0A0A0A,                #FAFAFA);
+  --invert-text:        light-dark(#FFFFFF,                #0A0A0A);
+
+  /* ── Accent: the ONE colour on the site, for the ONE main action ─────────
+     Reddit orange (#FF4500). Text on it is near-black, not white: white on
+     this orange is ~3.4:1 contrast (fails WCAG AA for normal text), the
+     near-black is ~5.5:1. */
+  --accent:             #FF4500;
+  --accent-glass:       rgba(255, 69, 0, 0.9);
+  --accent-text:        #1A0A03;
+  --accent-glow:        light-dark(rgba(255, 69, 0, 0.5), rgba(255, 69, 0, 0.42));
+
+  /* ── Sage: the green of the skills keyboard's accent keys (#7A8F6F),
+     used for the full stop that ends each section heading. A shade
+     deeper on light pages and lighter on dark ones, so it stays crisp. */
+  --sage:               light-dark(#6B8160, #93AA87);
+
+  /* ── Glass: body ─────────────────────────────────────────────────────── */
+  --glass-fill:         light-dark(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  --glass-fill-strong:  light-dark(rgba(255, 255, 255, 0.45), rgba(34, 34, 38, 0.55));
+  --glass-solid:        light-dark(#FAFAFA,                   #1E1E22);
+  /* Used when the OS asks for less transparency: still frosted, barely see-through. */
+  --glass-frost:        light-dark(rgba(248, 248, 248, 0.84), rgba(36, 36, 40, 0.84));
+
+  /* ── Glass: light & depth ────────────────────────────────────────────── */
+  --glass-specular:     light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.28));
+  --glass-specular-low: light-dark(rgba(255, 255, 255, 0.4),  rgba(255, 255, 255, 0.06));
+  --glass-inner-light:  light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.1));
+  --glass-inner-dark:   light-dark(rgba(0, 0, 0, 0.07),       rgba(0, 0, 0, 0.35));
+  --glass-rim-strong:   light-dark(rgba(255, 255, 255, 1),    rgba(255, 255, 255, 0.45));
+  --glass-rim-soft:     light-dark(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.06));
+  /* Far edge of the rim. On a light page a white edge is invisible, so the
+     edge facing away from the light goes dark instead (like real thick glass). */
+  --glass-rim-end:      light-dark(rgba(0, 0, 0, 0.16),       rgba(255, 255, 255, 0.45));
+  /* Inner bright band just inside the edge: light bent along the curved rim. */
+  --glass-edge-light:   light-dark(rgba(255, 255, 255, 0.7),  rgba(255, 255, 255, 0.04));
+  /* Hairline outline so the shape separates from a light background. */
+  --glass-outline:      light-dark(rgba(0, 0, 0, 0.06),       rgba(0, 0, 0, 0));
+  --glass-sheen:        light-dark(rgba(255, 255, 255, 0.5),  rgba(255, 255, 255, 0.07));
+  --shadow-near:        light-dark(rgba(0, 0, 0, 0.06),       rgba(0, 0, 0, 0.4));
+  --shadow-far:         light-dark(rgba(0, 0, 0, 0.18),       rgba(0, 0, 0, 0.5));
+
+  /* ── Flat glass (pieces that sit inside glass) ───────────────────────── */
+  --chip-fill:          light-dark(rgba(255, 255, 255, 0.5),  rgba(255, 255, 255, 0.07));
+  --chip-fill-hover:    light-dark(rgba(255, 255, 255, 0.9),  rgba(255, 255, 255, 0.14));
+  --chip-edge:          light-dark(rgba(0, 0, 0, 0.07),       rgba(255, 255, 255, 0.08));
+
+  /* ── Projects: stacked cards, folder, papers ─────────────────────────────
+     Stacked cards are mostly-opaque frost: a card underneath must not show
+     through the one on top as a smudge of text. */
+  --deck-fill:          light-dark(rgba(250, 250, 250, 0.74), rgba(30, 30, 34, 0.76));
+  --paper:              light-dark(rgba(255, 255, 255, 0.86), rgba(42, 42, 48, 0.86));
+  --paper-edge:         light-dark(rgba(0, 0, 0, 0.06),       rgba(255, 255, 255, 0.07));
+  --paper-line:         light-dark(rgba(0, 0, 0, 0.13),       rgba(255, 255, 255, 0.16));
+  --sheet-fill:         light-dark(#FBFBFB,                   #1B1B1F);
+  --vault-veil:         light-dark(rgba(237, 237, 237, 0.7),  rgba(12, 12, 14, 0.72));
+  --folder-back-1:      light-dark(rgba(255, 255, 255, 0.95), rgba(124, 124, 138, 0.92));
+  --folder-back-2:      light-dark(rgba(188, 191, 201, 0.9),  rgba(34, 34, 40, 0.96));
+  --folder-rim:         light-dark(rgba(255, 255, 255, 1),    rgba(255, 255, 255, 0.4));
+  --folder-front:       light-dark(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.07));
+  /* The iridescent edge: thin-film colours, as light splits in real glass. */
+  --prism: conic-gradient(from 210deg, #FFFFFF, #FFB8DC, #B9C6FF, #A6F0DE, #FFF0A6, #FFC6A6, #FFFFFF);
+  /* The same thin-film colours, faint: the rim of every glass surface,
+     so cards, nav and the folder all share one material. */
+  --prism-soft: conic-gradient(from 210deg,
+    light-dark(rgba(255, 184, 220, 0.55), rgba(255, 184, 220, 0.4)),
+    light-dark(rgba(185, 198, 255, 0.55), rgba(185, 198, 255, 0.4)),
+    light-dark(rgba(166, 240, 222, 0.5),  rgba(166, 240, 222, 0.35)),
+    light-dark(rgba(255, 240, 166, 0.5),  rgba(255, 240, 166, 0.35)),
+    light-dark(rgba(255, 198, 166, 0.55), rgba(255, 198, 166, 0.4)),
+    light-dark(rgba(255, 184, 220, 0.55), rgba(255, 184, 220, 0.4)));
+
+  /* ── Backdrop orbs: greys only ───────────────────────────────────────── */
+  --orb-1:              light-dark(rgba(0, 0, 0, 0.26),       rgba(255, 255, 255, 0.11));
+  --orb-2:              light-dark(rgba(255, 255, 255, 1),    rgba(255, 255, 255, 0.05));
+  --orb-3:              light-dark(rgba(0, 0, 0, 0.2),        rgba(255, 255, 255, 0.08));
+  --orb-4:              light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.04));
+  --dots:               light-dark(rgba(0, 0, 0, 0.12),       rgba(255, 255, 255, 0.07));
+
+  /* ── Shape ───────────────────────────────────────────────────────────── */
+  --r-sm: 12px;
+  --r-md: 22px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+
+  /* ── Motion ──────────────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);   /* slight overshoot, iOS-like */
+}
